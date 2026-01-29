@@ -1,0 +1,29 @@
+{
+  "samples": [
+    {
+      "id": "profile-webpart",
+      "name": "User Profile Webpart",
+      "description": "Displays Microsoft Graph user profile information including name, email, and photo",
+      "path": "profile-webpart"
+    },
+    {
+      "id": "weather-webpart",
+      "name": "Weather Webpart",
+      "description": "Displays current weather conditions for any city using free weather services",
+      "path": "weather-webpart"
+    },
+    {
+      "id": "email-webpart",
+      "name": "Email List Webpart",
+      "description": "Displays your most recent emails from Microsoft 365 using Graph API",
+      "path": "email-webpart"
+    },
+    {
+      "id": "baby-name-chooser-webpart",
+      "name": "Baby Name Chooser Webpart",
+      "description": "AI-powered baby name generator using OpenAI - generates top 10 boy or girl names based on your selection",
+      "path": "baby-name-chooser-webpart",
+      "host": "http://localhost:3000"
+    }
+  ]
+}

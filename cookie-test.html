@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cookie Test</title>
+</head>
+<body>
+    <h1>Cookie Test</h1>
+    <p>Open browser console (F12) to see logs</p>
+    <input type="text" id="testInput" placeholder="Type or paste text here" style="width: 400px; padding: 10px;">
+    <button id="clearBtn">Clear</button>
+    <button id="loadBtn">Load Cookie</button>
+    
+    <div id="status" style="margin-top: 20px; padding: 10px; background: #f0f0f0; font-family: monospace;"></div>
+
+    <script>
+        const testInput = document.getElementById('testInput');
+        const clearBtn = document.getElementById('clearBtn');
+        const loadBtn = document.getElementById('loadBtn');
+        const status = document.getElementById('status');
+
+        function setCookie(name, value, days = 365) {
+            const date = new Date();
+            date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+            const expires = "expires=" + date.toUTCString();
+            document.cookie = name + "=" + encodeURIComponent(value) + ";" + expires + ";path=/;SameSite=Strict";
+            console.log('SET COOKIE:', name, '=', value.substring(0, 30) + '...');
+            updateStatus();
+        }
+
+        function getCookie(name) {
+            const nameEQ = name + "=";
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                let cookie = cookies[i].trim();
+                if (cookie.indexOf(nameEQ) === 0) {
+                    return decodeURIComponent(cookie.substring(nameEQ.length));
+                }
+            }
+            return null;
+        }
+
+        function deleteCookie(name) {
+            document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/;";
+            console.log('DELETED COOKIE:', name);
+            updateStatus();
+        }
+
+        function updateStatus() {
+            const allCookies = document.cookie;
+            const testCookie = getCookie('testToken');
+            status.innerHTML = `
+                <strong>All cookies:</strong><br>${allCookies || '(none)'}<br><br>
+                <strong>testToken cookie:</strong><br>${testCookie || '(not set)'}<br><br>
+                <strong>Input value:</strong><br>${testInput.value || '(empty)'}
+            `;
+        }
+
+        function saveToken() {
+            const token = testInput.value.trim();
+            if (token) {
+                setCookie('testToken', token);
+                console.log('Saved token to cookie');
+            }
+        }
+
+        testInput.addEventListener('input', saveToken);
+        testInput.addEventListener('change', saveToken);
+        testInput.addEventListener('blur', saveToken);
+        testInput.addEventListener('paste', () => {
+            setTimeout(saveToken, 10);
+        });
+
+        clearBtn.addEventListener('click', () => {
+            testInput.value = '';
+            deleteCookie('testToken');
+            updateStatus();
+        });
+
+        loadBtn.addEventListener('click', () => {
+            const saved = getCookie('testToken');
+            if (saved) {
+                testInput.value = saved;
+                console.log('Loaded from cookie:', saved);
+            } else {
+                console.log('No cookie found');
+            }
+            updateStatus();
+        });
+
+        // Load on page load
+        window.addEventListener('load', () => {
+            const saved = getCookie('testToken');
+            if (saved) {
+                testInput.value = saved;
+                console.log('Auto-loaded from cookie on page load');
+            }
+            updateStatus();
+        });
+
+        // Initial status
+        updateStatus();
+    </script>
+</body>
+</html>

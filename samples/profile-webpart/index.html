@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile Card</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: transparent;
+            overflow: hidden;
+            height: auto;
+        }
+        .card-container {
+            max-width: 400px;
+            margin: 0 auto;
+            height: auto;
+        }
+        .people-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: box-shadow 0.2s ease;
+            max-height: fit-content;
+            height: auto;
+        }
+        .people-card:hover {
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        .card-header {
+            background: linear-gradient(135deg, #0078d4 0%, #106ebe 100%);
+            height: 100px;
+            position: relative;
+        }
+        .photo-container {
+            position: absolute;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .profile-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 4px solid white;
+            background: #f3f2f1;
+            object-fit: cover;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .no-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 4px solid white;
+            background: linear-gradient(135deg, #0078d4 0%, #106ebe 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: 600;
+            color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .card-body {
+            padding: 60px 24px 24px;
+            text-align: center;
+        }
+        .user-name {
+            font-size: 24px;
+            font-weight: 600;
+            color: #323130;
+            margin: 0 0 4px 0;
+        }
+        .user-title {
+            font-size: 15px;
+            color: #605e5c;
+            margin: 0 0 2px 0;
+        }
+        .user-department {
+            font-size: 14px;
+            color: #8a8886;
+            margin: 0 0 20px 0;
+        }
+        .contact-section {
+            border-top: 1px solid #edebe9;
+            padding-top: 20px;
+            text-align: left;
+        }
+        .contact-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            color: #323130;
+            font-size: 14px;
+        }
+        .contact-icon {
+            width: 40px;
+            font-size: 18px;
+            text-align: center;
+            color: #605e5c;
+        }
+        .contact-label {
+            font-weight: 600;
+            color: #605e5c;
+            width: 100px;
+            font-size: 13px;
+        }
+        .contact-value {
+            flex: 1;
+            color: #323130;
+            word-break: break-word;
+        }
+        .contact-value a {
+            color: #0078d4;
+            text-decoration: none;
+        }
+        .contact-value a:hover {
+            text-decoration: underline;
+        }
+        .loading {
+            text-align: center;
+            padding: 60px 24px;
+            color: #605e5c;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #edebe9;
+            border-top: 4px solid #0078d4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .error {
+            background: #fde7e9;
+            border: 1px solid #e81123;
+            color: #a80000;
+            padding: 16px;
+            border-radius: 4px;
+            margin: 20px;
+            text-align: center;
+        }
+        .error strong {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card-container">
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading profile...</p>
+        </div>
+        
+        <div id="error" class="error" style="display: none;">
+            <strong>⚠️ Unable to Load Profile</strong>
+            <div id="errorMessage"></div>
+        </div>
+        
+        <div id="peopleCard" class="people-card" style="display: none;">
+            <div class="card-header">
+                <div class="photo-container">
+                    <img id="profilePhoto" class="profile-photo" style="display: none;" alt="Profile Photo">
+                    <div id="noPhoto" class="no-photo">?</div>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <h1 class="user-name" id="userName">-</h1>
+                <div class="user-title" id="userTitle">-</div>
+                <div class="user-department" id="userDepartment"></div>
+                
+                <div class="contact-section">
+                    <div class="contact-item">
+                        <div class="contact-icon">📧</div>
+                        <div class="contact-label">Email</div>
+                        <div class="contact-value">
+                            <a id="userEmail" href="#">-</a>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-item" id="phoneItem" style="display: none;">
+                        <div class="contact-icon">📱</div>
+                        <div class="contact-label">Phone</div>
+                        <div class="contact-value" id="userPhone">-</div>
+                    </div>
+                    
+                    <div class="contact-item" id="mobileItem" style="display: none;">
+                        <div class="contact-icon">📲</div>
+                        <div class="contact-label">Mobile</div>
+                        <div class="contact-value" id="userMobile">-</div>
+                    </div>
+                    
+                    <div class="contact-item" id="officeItem" style="display: none;">
+                        <div class="contact-icon">🏢</div>
+                        <div class="contact-label">Office</div>
+                        <div class="contact-value" id="userOffice">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let currentProperties = {};
+        const pendingRequests = new Map();
+
+        // DOM Elements
+        const loadingEl = document.getElementById('loading');
+        const errorEl = document.getElementById('error');
+        const errorMessageEl = document.getElementById('errorMessage');
+        const peopleCardEl = document.getElementById('peopleCard');
+        const userNameEl = document.getElementById('userName');
+        const userTitleEl = document.getElementById('userTitle');
+        const userDepartmentEl = document.getElementById('userDepartment');
+        const userEmailEl = document.getElementById('userEmail');
+        const userPhoneEl = document.getElementById('userPhone');
+        const userMobileEl = document.getElementById('userMobile');
+        const userOfficeEl = document.getElementById('userOffice');
+        const profilePhotoEl = document.getElementById('profilePhoto');
+        const noPhotoEl = document.getElementById('noPhoto');
+        const phoneItemEl = document.getElementById('phoneItem');
+        const mobileItemEl = document.getElementById('mobileItem');
+        const officeItemEl = document.getElementById('officeItem');
+
+        // Parse query string for initial properties
+        function parseQueryString() {
+            const params = new URLSearchParams(window.location.search);
+            params.forEach((value, key) => {
+                currentProperties[key] = value;
+            });
+            console.log('Initial properties from query string:', currentProperties);
+        }
+
+        // Notify parent that webpart is ready
+        function notifyReady() {
+            window.parent.postMessage({
+                type: 'WEBPART_READY',
+                timestamp: new Date().toISOString()
+            }, '*');
+            console.log('Sent WEBPART_READY to parent');
+        }
+
+        // Request resize
+        function requestResize(width, height) {
+            window.parent.postMessage({
+                type: 'REQUEST_RESIZE',
+                width: width,
+                height: height,
+                timestamp: new Date().toISOString()
+            }, '*');
+        }
+
+        // Query Graph API via parent
+        function queryGraph(queryPath) {
+            if (window.parent) {
+                const requestId = `graph_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`;
+                pendingRequests.set(requestId, queryPath);
+                
+                window.parent.postMessage({
+                    type: 'GRAPH_QUERY',
+                    query: queryPath,
+                    requestId: requestId,
+                    timestamp: new Date().toISOString()
+                }, '*');
+                console.log('Sent Graph query:', queryPath, 'ID:', requestId);
+                return requestId;
+            }
+            return null;
+        }
+
+        // Listen for messages from parent
+        window.addEventListener('message', (event) => {
+            if (event.data.type === 'UPDATE_PROPERTIES') {
+                console.log('Received property update:', event.data);
+                currentProperties = { ...currentProperties, ...event.data.data };
+            } else if (event.data.type === 'GRAPH_RESPONSE') {
+                console.log('Received Graph response:', event.data);
+                handleGraphResponse(event.data);
+            }
+        });
+
+        // Handle Graph API response
+        function handleGraphResponse(message) {
+            if (message.response.error) {
+                showError(message.response.error, message.response.status);
+            } else if (message.response.isImage) {
+                // Profile photo
+                updateProfilePhoto(message.response.data);
+            } else if (message.response.data) {
+                // Profile data
+                if (message.response.data.displayName) {
+                    updateUserProfile(message.response.data);
+                }
+            }
+        }
+
+        // Update user profile display
+        function updateUserProfile(userData) {
+            // Hide loading, show card
+            loadingEl.style.display = 'none';
+            errorEl.style.display = 'none';
+            peopleCardEl.style.display = 'block';
+            
+            // Name
+            if (userData.displayName) {
+                userNameEl.textContent = userData.displayName;
+                // Set initials for no-photo placeholder
+                const initials = userData.displayName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+                noPhotoEl.textContent = initials;
+            }
+            
+            // Title
+            if (userData.jobTitle) {
+                userTitleEl.textContent = userData.jobTitle;
+            } else {
+                userTitleEl.style.display = 'none';
+            }
+            
+            // Department
+            if (userData.department) {
+                userDepartmentEl.textContent = userData.department;
+            } else {
+                userDepartmentEl.style.display = 'none';
+            }
+            
+            // Email
+            const email = userData.mail || userData.userPrincipalName || '-';
+            userEmailEl.textContent = email;
+            userEmailEl.href = `mailto:${email}`;
+            
+            // Phone
+            if (userData.businessPhones && userData.businessPhones.length > 0) {
+                userPhoneEl.textContent = userData.businessPhones[0];
+                phoneItemEl.style.display = 'flex';
+            }
+            
+            // Mobile
+            if (userData.mobilePhone) {
+                userMobileEl.textContent = userData.mobilePhone;
+                mobileItemEl.style.display = 'flex';
+            }
+            
+            // Office
+            if (userData.officeLocation) {
+                userOfficeEl.textContent = userData.officeLocation;
+                officeItemEl.style.display = 'flex';
+            }
+            
+            // Request resize - measure the actual card element
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    // Force reflow
+                    void peopleCardEl.offsetHeight;
+                    
+                    const rect = peopleCardEl.getBoundingClientRect();
+                    const totalHeight = Math.ceil(rect.height) + 40; // card + body padding
+                    
+                    console.log('Card rect height:', rect.height, 'Total:', totalHeight);
+                    
+                    if (rect.height > 50 && rect.height < 1000) {
+                        requestResize('100%', `${totalHeight}px`);
+                        console.log('✓ Resize sent:', totalHeight, 'px');
+                    } else {
+                        console.warn('Invalid card height:', rect.height);
+                    }
+                }, 150);
+            });
+            
+            console.log('Profile card updated:', userData);
+        }
+
+        // Update profile photo
+        function updateProfilePhoto(imageDataUrl) {
+            profilePhotoEl.src = imageDataUrl;
+            profilePhotoEl.style.display = 'block';
+            noPhotoEl.style.display = 'none';
+            
+            // Request resize after image loads
+            profilePhotoEl.onload = () => {
+                requestAnimationFrame(() => {
+                    setTimeout(() => {
+                        const rect = peopleCardEl.getBoundingClientRect();
+                        const totalHeight = Math.ceil(rect.height) + 40;
+                        
+                        console.log('After photo - card rect:', rect.height, 'Total:', totalHeight);
+                        
+                        if (rect.height > 50 && rect.height < 1000) {
+                            requestResize('100%', `${totalHeight}px`);
+                            console.log('✓ Photo resize sent:', totalHeight, 'px');
+                        }
+                    }, 150);
+                });
+            };
+        }
+
+        // Show error
+        function showError(errorMessage, status) {
+            loadingEl.style.display = 'none';
+            peopleCardEl.style.display = 'none';
+            errorEl.style.display = 'block';
+            
+            let displayMessage = errorMessage;
+            
+            if (status === 401) {
+                displayMessage = 'Authentication failed. Please provide a valid access token in the host application.';
+            } else if (status === 403) {
+                displayMessage = 'Access denied. Your token may not have User.Read permission.';
+            } else if (!errorMessage || errorMessage === 'No access token provided') {
+                displayMessage = 'No access token provided. Please enter your Microsoft Graph access token in the host application.';
+            }
+            
+            errorMessageEl.textContent = displayMessage;
+            
+            // Request resize for error state
+            setTimeout(() => {
+                const containerHeight = document.querySelector('.card-container').offsetHeight;
+                requestResize('100%', `${containerHeight}px`);
+            }, 100);
+        }
+
+        // Initialize
+        parseQueryString();
+        notifyReady();
+        
+        // Auto-load profile on startup
+        setTimeout(() => {
+            console.log('Auto-loading user profile...');
+            queryGraph('/v1.0/me');
+            // Attempt to load photo (will fail gracefully if not available)
+            setTimeout(() => {
+                queryGraph('/v1.0/me/photo/$value');
+            }, 500);
+        }, 100);
+    </script>
+</body>
+</html>

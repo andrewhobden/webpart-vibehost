@@ -1,0 +1,20 @@
+{
+  "name": "webpart-vibehost",
+  "version": "1.0.0",
+  "description": "This workspace demonstrates communication between two webapps using iframes, query strings, and postMessage API.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "start": "http-server . -p 8080 -c-1",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

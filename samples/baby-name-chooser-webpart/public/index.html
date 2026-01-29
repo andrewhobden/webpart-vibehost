@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baby Name Chooser</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            transition: background 0.5s ease;
+        }
+
+        body.male-theme {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #a8edea 100%);
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 35px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header-icon {
+            font-size: 60px;
+            margin-bottom: 10px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 28px;
+            background: linear-gradient(135deg, #ff6b9d, #c44cd9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            transition: all 0.5s ease;
+        }
+
+        body.male-theme h1 {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .gender-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .gender-badge.female {
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            color: #c44cd9;
+        }
+
+        .gender-badge.male {
+            background: linear-gradient(135deg, #a8edea, #fed6e3);
+            color: #667eea;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px 20px;
+            color: #666;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #ff6b9d;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+            transition: border-top-color 0.3s ease;
+        }
+
+        body.male-theme .spinner {
+            border-top-color: #667eea;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 16px;
+            color: #888;
+        }
+
+        .error {
+            background: linear-gradient(135deg, #fff5f5, #ffe0e0);
+            border: 2px solid #ffcccc;
+            border-radius: 16px;
+            padding: 25px;
+            color: #cc3333;
+            text-align: center;
+            display: none;
+        }
+
+        .error-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .names-container {
+            display: none;
+        }
+
+        .names-container.active {
+            display: block;
+        }
+
+        .names-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .name-card {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            background: linear-gradient(135deg, #ffeef8, #fff5fc);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        body.male-theme .name-card {
+            background: linear-gradient(135deg, #f0f4ff, #e8f4ff);
+        }
+
+        .name-card:hover {
+            transform: translateX(8px);
+            border-color: #ff6b9d;
+            box-shadow: 0 8px 25px rgba(255, 107, 157, 0.2);
+        }
+
+        body.male-theme .name-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+        }
+
+        .rank {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #ff6b9d, #c44cd9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            margin-right: 16px;
+            flex-shrink: 0;
+            transition: background 0.3s ease;
+        }
+
+        body.male-theme .rank {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .rank.gold {
+            background: linear-gradient(135deg, #f6d365, #fda085);
+        }
+
+        .rank.silver {
+            background: linear-gradient(135deg, #bdc3c7, #a0a5a8);
+        }
+
+        .rank.bronze {
+            background: linear-gradient(135deg, #cd7f32, #b87333);
+        }
+
+        .name-info {
+            flex: 1;
+        }
+
+        .name-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .name-meaning {
+            font-size: 13px;
+            color: #888;
+            font-style: italic;
+        }
+
+        .name-icon {
+            font-size: 24px;
+            margin-left: 10px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #ff6b9d, #c44cd9);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(255, 107, 157, 0.3);
+        }
+
+        body.male-theme button {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(255, 107, 157, 0.4);
+        }
+
+        body.male-theme button:hover {
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .powered-by {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .name-card {
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .name-card:nth-child(1) { animation-delay: 0.05s; }
+        .name-card:nth-child(2) { animation-delay: 0.1s; }
+        .name-card:nth-child(3) { animation-delay: 0.15s; }
+        .name-card:nth-child(4) { animation-delay: 0.2s; }
+        .name-card:nth-child(5) { animation-delay: 0.25s; }
+        .name-card:nth-child(6) { animation-delay: 0.3s; }
+        .name-card:nth-child(7) { animation-delay: 0.35s; }
+        .name-card:nth-child(8) { animation-delay: 0.4s; }
+        .name-card:nth-child(9) { animation-delay: 0.45s; }
+        .name-card:nth-child(10) { animation-delay: 0.5s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-icon">👶</div>
+            <h1>Baby Name Chooser</h1>
+            <p class="subtitle">AI-powered baby name suggestions</p>
+            <span class="gender-badge female" id="genderBadge">Girl Names</span>
+        </div>
+
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p class="loading-text">✨ Generating beautiful names...</p>
+        </div>
+
+        <div id="error" class="error">
+            <div class="error-icon">😢</div>
+            <strong>Oops!</strong>
+            <p id="errorMessage"></p>
+        </div>
+
+        <div id="namesContainer" class="names-container">
+            <div class="names-grid" id="namesGrid">
+                <!-- Names will be inserted here -->
+            </div>
+        </div>
+
+        <button id="generateBtn">✨ Generate Names</button>
+
+        <div class="footer">
+            <span class="powered-by">Powered by OpenAI 🤖</span>
+        </div>
+    </div>
+
+    <script>
+        let currentGender = 'female';
+        let isLoading = false;
+
+        // Parse query string on load
+        function parseQueryString() {
+            const params = new URLSearchParams(window.location.search);
+            const gender = params.get('gender');
+            if (gender === 'male' || gender === 'female') {
+                currentGender = gender;
+            }
+            updateTheme();
+        }
+
+        // Listen for property updates via postMessage (from parent frame)
+        window.addEventListener('message', (event) => {
+            if (event.data.type === 'UPDATE_PROPERTIES') {
+                if (event.data.data.gender && event.data.data.gender !== currentGender) {
+                    currentGender = event.data.data.gender;
+                    console.log('Gender changed to:', currentGender);
+                    updateTheme();
+                    // Auto-generate names when gender changes
+                    generateNames();
+                }
+            }
+        });
+
+        // Notify parent that webpart is ready
+        function notifyReady() {
+            if (window.parent !== window) {
+                window.parent.postMessage({
+                    type: 'WEBPART_READY',
+                    timestamp: new Date().toISOString()
+                }, '*');
+            }
+        }
+
+        // Request resize from parent
+        function requestResize() {
+            if (window.parent !== window) {
+                const bodyHeight = document.body.scrollHeight;
+                const desiredHeight = Math.max(bodyHeight + 40, 400);
+                
+                window.parent.postMessage({
+                    type: 'REQUEST_RESIZE',
+                    width: '100%',
+                    height: `${desiredHeight}px`,
+                    timestamp: new Date().toISOString()
+                }, '*');
+            }
+        }
+
+        // Update theme based on gender
+        function updateTheme() {
+            const body = document.body;
+            const badge = document.getElementById('genderBadge');
+
+            if (currentGender === 'male') {
+                body.classList.add('male-theme');
+                badge.className = 'gender-badge male';
+                badge.textContent = 'Boy Names';
+            } else {
+                body.classList.remove('male-theme');
+                badge.className = 'gender-badge female';
+                badge.textContent = 'Girl Names';
+            }
+        }
+
+        // Get icon for name based on rank
+        function getNameIcon(rank, gender) {
+            if (rank === 1) return '👑';
+            if (rank === 2) return '⭐';
+            if (rank === 3) return '💫';
+            return gender === 'female' ? '🌸' : '🌟';
+        }
+
+        // Get rank class for styling
+        function getRankClass(rank) {
+            if (rank === 1) return 'gold';
+            if (rank === 2) return 'silver';
+            if (rank === 3) return 'bronze';
+            return '';
+        }
+
+        // Generate names by calling the backend API
+        async function generateNames() {
+            if (isLoading) return;
+            
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const namesContainer = document.getElementById('namesContainer');
+            const generateBtn = document.getElementById('generateBtn');
+
+            isLoading = true;
+            generateBtn.disabled = true;
+
+            // Show loading
+            loading.style.display = 'block';
+            error.style.display = 'none';
+            namesContainer.classList.remove('active');
+            
+            setTimeout(requestResize, 100);
+
+            try {
+                const response = await fetch('/api/generate-names', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ gender: currentGender })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to generate names');
+                }
+
+                displayNames(data.names);
+
+            } catch (err) {
+                console.error('Failed to generate names:', err);
+                showError(err.message || 'Failed to generate names. Please try again.');
+            } finally {
+                isLoading = false;
+                generateBtn.disabled = false;
+            }
+        }
+
+        // Display names in the grid
+        function displayNames(names) {
+            const loading = document.getElementById('loading');
+            const namesContainer = document.getElementById('namesContainer');
+            const namesGrid = document.getElementById('namesGrid');
+
+            namesGrid.innerHTML = '';
+
+            names.slice(0, 10).forEach((item, index) => {
+                const rank = index + 1;
+                const card = document.createElement('div');
+                card.className = 'name-card';
+                card.style.opacity = '0';
+                card.innerHTML = `
+                    <div class="rank ${getRankClass(rank)}">${rank}</div>
+                    <div class="name-info">
+                        <div class="name-text">${item.name}</div>
+                        <div class="name-meaning">${item.meaning}</div>
+                    </div>
+                    <div class="name-icon">${getNameIcon(rank, currentGender)}</div>
+                `;
+                namesGrid.appendChild(card);
+            });
+
+            loading.style.display = 'none';
+            namesContainer.classList.add('active');
+
+            setTimeout(requestResize, 100);
+        }
+
+        // Show error message
+        function showError(message) {
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const namesContainer = document.getElementById('namesContainer');
+
+            loading.style.display = 'none';
+            namesContainer.classList.remove('active');
+            error.style.display = 'block';
+            document.getElementById('errorMessage').textContent = message;
+
+            setTimeout(requestResize, 100);
+        }
+
+        // Generate button click handler
+        document.getElementById('generateBtn').addEventListener('click', generateNames);
+
+        // Initialize
+        parseQueryString();
+        notifyReady();
+        setTimeout(requestResize, 500);
+
+        // Set up ResizeObserver to auto-resize webpart when container changes
+        const container = document.querySelector('.container');
+        const resizeObserver = new ResizeObserver(() => {
+            requestResize();
+        });
+        resizeObserver.observe(container);
+
+        // Auto-generate names on first load if gender is preset
+        if (currentGender) {
+            generateNames();
+        }
+    </script>
+</body>
+</html>

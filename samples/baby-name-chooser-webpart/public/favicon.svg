@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="babyGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ff9a9e"/>
+      <stop offset="50%" style="stop-color:#fecfef"/>
+      <stop offset="100%" style="stop-color:#a8edea"/>
+    </linearGradient>
+  </defs>
+  <!-- Baby face circle -->
+  <circle cx="50" cy="50" r="45" fill="url(#babyGradient)" stroke="#ff6b9d" stroke-width="2"/>
+  <!-- Eyes -->
+  <circle cx="35" cy="42" r="6" fill="#333"/>
+  <circle cx="65" cy="42" r="6" fill="#333"/>
+  <!-- Eye sparkles -->
+  <circle cx="37" cy="40" r="2" fill="#fff"/>
+  <circle cx="67" cy="40" r="2" fill="#fff"/>
+  <!-- Cute smile -->
+  <path d="M 35 60 Q 50 75 65 60" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- Rosy cheeks -->
+  <ellipse cx="25" cy="55" rx="8" ry="5" fill="#ffb6c1" opacity="0.6"/>
+  <ellipse cx="75" cy="55" rx="8" ry="5" fill="#ffb6c1" opacity="0.6"/>
+  <!-- Baby hair tuft -->
+  <path d="M 40 12 Q 50 5 60 12 Q 55 8 50 10 Q 45 8 40 12" fill="#c44cd9"/>
+</svg>

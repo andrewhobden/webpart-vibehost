@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email List Webpart</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <style>
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', 'Helvetica Neue', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            min-height: auto;
+        }
+        .email-container {
+            background: white;
+            width: 100%;
+            border: 1px solid #edebe9;
+            box-shadow: 0 1.6px 3.6px rgba(0, 0, 0, 0.13), 0 0.3px 0.9px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            background: white;
+            color: #323130;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #edebe9;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #323130;
+        }
+        .header-icon {
+            font-size: 24px;
+        }
+        .refresh-btn {
+            background: transparent;
+            border: 1px solid #8a8886;
+            color: #323130;
+            padding: 5px 12px;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 400;
+            transition: all 0.1s ease;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .refresh-btn:hover {
+            background: #f3f2f1;
+            border-color: #323130;
+        }
+        .refresh-btn:active {
+            background: #edebe9;
+        }
+        .loading {
+            text-align: center;
+            padding: 48px;
+            color: #605e5c;
+        }
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid #edebe9;
+            border-top: 3px solid #0078d4;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .error {
+            background: #fde7e9;
+            border-left: 4px solid #d13438;
+            margin: 16px;
+            padding: 12px 16px;
+            color: #323130;
+        }
+        .error strong {
+            color: #d13438;
+            font-weight: 600;
+        }
+        .email-list {
+            display: none;
+        }
+        .email-list.active {
+            display: block;
+        }
+        .email-detail {
+            display: none;
+            padding: 24px;
+        }
+        .email-detail.active {
+            display: block;
+        }
+        .detail-header {
+            border-bottom: 1px solid #edebe9;
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+        .back-btn {
+            background: transparent;
+            border: 1px solid #8a8886;
+            color: #323130;
+            padding: 5px 12px;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 16px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .back-btn:hover {
+            background: #f3f2f1;
+            border-color: #323130;
+        }
+        .detail-subject {
+            font-size: 24px;
+            font-weight: 600;
+            color: #323130;
+            margin: 0 0 12px 0;
+        }
+        .detail-meta {
+            font-size: 13px;
+            color: #605e5c;
+        }
+        .detail-meta-row {
+            margin: 6px 0;
+        }
+        .detail-meta-label {
+            font-weight: 600;
+            display: inline-block;
+            width: 60px;
+        }
+        .detail-body {
+            margin-top: 24px;
+            padding: 20px;
+            background: white;
+            border-radius: 4px;
+            line-height: 1.6;
+            color: #323130;
+            font-size: 14px;
+            word-wrap: break-word;
+            overflow-x: auto;
+        }
+        .detail-body img {
+            max-width: 100%;
+            height: auto;
+        }
+        .detail-body table {
+            max-width: 100%;
+            border-collapse: collapse;
+        }
+        .email-item {
+            border-bottom: 1px solid #edebe9;
+            padding: 16px 24px;
+            transition: background 0.1s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        .email-item:hover {
+            background: #f3f2f1;
+        }
+        .email-item:active {
+            background: #edebe9;
+        }
+        .email-item:last-child {
+            border-bottom: none;
+        }
+        .email-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 4px;
+        }
+        .email-from {
+            font-weight: 600;
+            color: #323130;
+            font-size: 14px;
+        }
+        .email-time {
+            font-size: 12px;
+            color: #605e5c;
+            white-space: nowrap;
+            margin-left: 16px;
+        }
+        .email-subject {
+            font-size: 14px;
+            color: #323130;
+            margin-bottom: 4px;
+            font-weight: 400;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .email-preview {
+            font-size: 13px;
+            color: #605e5c;
+            line-height: 1.5;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        .email-meta {
+            display: flex;
+            gap: 8px;
+            margin-top: 6px;
+            align-items: center;
+        }
+        .email-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            background: #deecf9;
+            color: #0078d4;
+            border-radius: 2px;
+            font-size: 12px;
+            font-weight: 400;
+        }
+        .unread {
+            background: #faf9f8;
+            border-left: 3px solid #0078d4;
+            padding-left: 21px;
+        }
+        .unread .email-from,
+        .unread .email-subject {
+            font-weight: 600;
+        }
+        .unread-dot {
+            width: 8px;
+            height: 8px;
+            background: #0078d4;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        .attachment-icon {
+            font-size: 14px;
+        }
+        .no-emails {
+            text-align: center;
+            padding: 48px;
+            color: #605e5c;
+        }
+        .no-emails-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        .no-emails p {
+            font-size: 14px;
+            color: #605e5c;
+        }
+        .footer {
+            padding: 12px 24px;
+            background: #faf9f8;
+            text-align: left;
+            font-size: 12px;
+            color: #605e5c;
+            border-top: 1px solid #edebe9;
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="header">
+            <h1><span class="header-icon">📧</span>Inbox</h1>
+            <button class="refresh-btn" id="refreshBtn">↻ Refresh</button>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading your emails...</p>
+        </div>
+
+        <div id="error" class="error" style="display: none;">
+            <strong>⚠️ Error</strong>
+            <p id="errorMessage"></p>
+        </div>
+
+        <div id="emailList" class="email-list">
+            <!-- Emails will be inserted here -->
+        </div>
+
+        <div id="emailDetail" class="email-detail">
+            <button class="back-btn" id="backBtn">← Back to list</button>
+            <div class="detail-header">
+                <h2 class="detail-subject" id="detailSubject">-</h2>
+                <div class="detail-meta">
+                    <div class="detail-meta-row">
+                        <span class="detail-meta-label">From:</span>
+                        <span id="detailFrom">-</span>
+                    </div>
+                    <div class="detail-meta-row">
+                        <span class="detail-meta-label">To:</span>
+                        <span id="detailTo">-</span>
+                    </div>
+                    <div class="detail-meta-row">
+                        <span class="detail-meta-label">Date:</span>
+                        <span id="detailDate">-</span>
+                    </div>
+                </div>
+            </div>
+            <div class="detail-body" id="detailBody">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Loading email content...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <span id="emailCount">0 emails</span> • Last updated: <span id="lastUpdated">-</span>
+        </div>
+    </div>
+
+    <script>
+        let currentCount = 10;
+        let pendingRequests = new Map();
+        let emailsData = [];
+
+        // Parse query string on load
+        function parseQueryString() {
+            const params = new URLSearchParams(window.location.search);
+            currentCount = parseInt(params.get('count')) || 10;
+            console.log('Initial count:', currentCount);
+        }
+
+        // Listen for property updates via postMessage
+        window.addEventListener('message', (event) => {
+            if (event.data.type === 'UPDATE_PROPERTIES') {
+                if (event.data.data.count) {
+                    currentCount = parseInt(event.data.data.count);
+                    console.log('Updated count to:', currentCount);
+                    fetchEmails();
+                }
+            } else if (event.data.type === 'GRAPH_RESPONSE') {
+                handleGraphResponse(event.data);
+            }
+        });
+
+        // Notify parent that webpart is ready
+        function notifyReady() {
+            if (window.parent !== window) {
+                window.parent.postMessage({
+                    type: 'WEBPART_READY',
+                    timestamp: new Date().toISOString()
+                }, '*');
+            }
+        }
+
+        // Request resize from parent
+        function requestResize() {
+            if (window.parent !== window) {
+                const bodyHeight = document.body.scrollHeight;
+                const desiredHeight = Math.max(bodyHeight + 40, 400);
+                
+                window.parent.postMessage({
+                    type: 'REQUEST_RESIZE',
+                    width: '100%',
+                    height: `${desiredHeight}px`,
+                    timestamp: new Date().toISOString()
+                }, '*');
+                
+                console.log('Requested resize to:', desiredHeight + 'px');
+            }
+        }
+
+        // Query Graph API
+        function queryGraph(queryPath) {
+            if (window.parent !== window) {
+                const requestId = `graph_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+                window.parent.postMessage({
+                    type: 'GRAPH_QUERY',
+                    query: queryPath,
+                    requestId: requestId,
+                    timestamp: new Date().toISOString()
+                }, '*');
+                console.log('Sent Graph query:', queryPath, 'ID:', requestId);
+                return requestId;
+            }
+            return null;
+        }
+
+        // Fetch emails from Graph API
+        function fetchEmails() {
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const emailList = document.getElementById('emailList');
+
+            // Show loading
+            loading.style.display = 'block';
+            error.style.display = 'none';
+            emailList.classList.remove('active');
+
+            // Calculate date 30 days ago
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+            const dateFilter = thirtyDaysAgo.toISOString();
+
+            // Query Graph API - filter for focused emails from last 30 days
+            const requestId = queryGraph(`/v1.0/me/messages?$filter=inferenceClassification eq 'focused' and receivedDateTime ge ${dateFilter}&$top=${currentCount}&$select=subject,from,receivedDateTime,bodyPreview,isRead,hasAttachments,inferenceClassification`);
+            
+            if (requestId) {
+                pendingRequests.set(requestId, 'messages');
+            }
+
+            // Request resize for loading state
+            setTimeout(requestResize, 100);
+        }
+
+        // Handle Graph API response
+        function handleGraphResponse(message) {
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const emailList = document.getElementById('emailList');
+
+            if (message.response.error) {
+                // Show error
+                loading.style.display = 'none';
+                error.style.display = 'block';
+                document.getElementById('errorMessage').textContent = 
+                    getErrorMessage(message.response.error, message.response.status);
+                
+                setTimeout(requestResize, 100);
+                return;
+            }
+
+            // Check if this is our messages list response
+            if (message.response.data && message.response.data.value) {
+                emailsData = message.response.data.value;
+                displayEmails(emailsData);
+                
+                // Hide loading, show list
+                loading.style.display = 'none';
+                emailList.classList.add('active');
+                
+                // Update footer
+                document.getElementById('emailCount').textContent = 
+                    `${emailsData.length} email${emailsData.length !== 1 ? 's' : ''}`;
+                document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+                
+                // Request resize after content is visible
+                setTimeout(requestResize, 100);
+            }
+            // Check if this is an individual email content response
+            else if (message.response.data && message.response.data.id && message.response.data.body) {
+                displayEmailDetail(message.response.data);
+            }
+        }
+
+        // Display emails in the list
+        function displayEmails(emails) {
+            const emailList = document.getElementById('emailList');
+            emailList.innerHTML = '';
+
+            if (emails.length === 0) {
+                emailList.innerHTML = `
+                    <div class="no-emails">
+                        <div class="no-emails-icon">📭</div>
+                        <p>No emails found</p>
+                    </div>
+                `;
+                return;
+            }
+
+            emails.forEach((email, index) => {
+                const item = document.createElement('div');
+                item.className = 'email-item' + (email.isRead ? '' : ' unread');
+                item.dataset.emailId = email.id;
+                item.dataset.emailIndex = index;
+                
+                const from = email.from?.emailAddress?.name || email.from?.emailAddress?.address || 'Unknown';
+                const time = formatTime(email.receivedDateTime);
+                const subject = email.subject || '(No subject)';
+                const preview = email.bodyPreview || '';
+
+                item.innerHTML = `
+                    <div class="email-header">
+                        <div class="email-from">${!email.isRead ? '<span class="unread-dot"></span>' : ''}${escapeHtml(from)}</div>
+                        <div class="email-time">${time}</div>
+                    </div>
+                    <div class="email-subject">${escapeHtml(subject)}</div>
+                    <div class="email-preview">${escapeHtml(preview)}</div>
+                    <div class="email-meta">
+                        ${email.hasAttachments ? '<span class="email-badge"><span class="attachment-icon">📎</span> Attachment</span>' : ''}
+                    </div>
+                `;
+                
+                // Add click handler to open email detail
+                item.addEventListener('click', () => {
+                    openEmailDetail(email);
+                });
+                
+                emailList.appendChild(item);
+            });
+        }
+
+        // Open email detail view
+        function openEmailDetail(emailSummary) {
+            const emailList = document.getElementById('emailList');
+            const emailDetail = document.getElementById('emailDetail');
+            const detailBody = document.getElementById('detailBody');
+            
+            // Show detail view, hide list
+            emailList.classList.remove('active');
+            emailDetail.classList.add('active');
+            
+            // Show loading in detail body
+            detailBody.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Loading email content...</p>
+                </div>
+            `;
+            
+            // Set header info from summary data
+            document.getElementById('detailSubject').textContent = emailSummary.subject || '(No subject)';
+            document.getElementById('detailFrom').textContent = 
+                emailSummary.from?.emailAddress?.name || emailSummary.from?.emailAddress?.address || 'Unknown';
+            document.getElementById('detailTo').textContent = 'Me';
+            document.getElementById('detailDate').textContent = 
+                new Date(emailSummary.receivedDateTime).toLocaleString();
+            
+            // Request resize for detail view
+            setTimeout(requestResize, 100);
+            
+            // Fetch full email content including body
+            const requestId = queryGraph(`/v1.0/me/messages/${emailSummary.id}?$select=subject,from,toRecipients,receivedDateTime,body,bodyPreview,hasAttachments,inferenceClassification`);
+            if (requestId) {
+                pendingRequests.set(requestId, 'emailDetail');
+            }
+            
+            console.log('Opening email:', emailSummary.id);
+        }
+
+        // Display full email detail
+        function displayEmailDetail(email) {
+            const detailBody = document.getElementById('detailBody');
+            
+            // Update header with full info
+            if (email.toRecipients && email.toRecipients.length > 0) {
+                const toNames = email.toRecipients.map(r => r.emailAddress.name || r.emailAddress.address).join(', ');
+                document.getElementById('detailTo').textContent = toNames;
+            }
+            
+            // Display email body as HTML
+            let bodyContent = '';
+            if (email.body) {
+                if (email.body.contentType === 'html') {
+                    bodyContent = email.body.content;
+                } else {
+                    bodyContent = email.body.content.replace(/\n/g, '<br>');
+                }
+            } else {
+                bodyContent = email.bodyPreview || '(No content)';
+            }
+            
+            detailBody.innerHTML = bodyContent || '(No content)';
+            detailBody.style.whiteSpace = 'normal';
+            
+            // Request resize after content loaded
+            setTimeout(requestResize, 100);
+            setTimeout(requestResize, 300);
+            setTimeout(requestResize, 500);
+            
+            console.log('Email detail loaded');
+        }
+
+        // Strip HTML tags (basic)
+        function stripHtml(html) {
+            const div = document.createElement('div');
+            div.innerHTML = html;
+            return div.textContent || div.innerText || '';
+        }
+
+        // Format timestamp
+        function formatTime(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            if (diffDays < 7) return `${diffDays}d ago`;
+            
+            return date.toLocaleDateString();
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Get user-friendly error message
+        function getErrorMessage(error, status) {
+            if (status === 401) {
+                return 'Authentication required. Please provide an access token.';
+            } else if (status === 403) {
+                return 'Access denied. Your token needs Mail.Read permission.';
+            } else if (status === 500) {
+                return error || 'Network error. Please try again.';
+            }
+            return error || 'An error occurred loading emails.';
+        }
+
+        // Refresh button
+        document.getElementById('refreshBtn').addEventListener('click', () => {
+            fetchEmails();
+        });
+
+        // Back button handler
+        document.getElementById('backBtn').addEventListener('click', () => {
+            const emailList = document.getElementById('emailList');
+            const emailDetail = document.getElementById('emailDetail');
+            
+            emailDetail.classList.remove('active');
+            emailList.classList.add('active');
+            
+            setTimeout(requestResize, 100);
+        });
+
+        // Initialize
+        parseQueryString();
+        notifyReady();
+        
+        // Request initial size immediately
+        requestResize();
+        
+        // Fetch emails
+        fetchEmails();
+        
+        // Request size again after initial render
+        setTimeout(requestResize, 100);
+        setTimeout(requestResize, 500);
+    </script>
+</body>
+</html>

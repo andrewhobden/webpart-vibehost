@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page App - Host</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f0f0;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .container {
+            display: flex;
+            height: 100vh;
+            gap: 0;
+        }
+        .sidebar {
+            width: 25%;
+            background-color: #f0f0f0;
+            overflow-y: auto;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .main-content {
+            width: 75%;
+            background-color: #e8e8e8;
+            overflow-y: auto;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        h1 {
+            color: #333;
+            margin-top: 0;
+            font-size: 24px;
+        }
+        h2 {
+            font-size: 18px;
+        }
+        .controls {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .controls h2 {
+            margin-top: 0;
+        }
+        .control-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: inline-block;
+            width: 100px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        input, select {
+            padding: 8px;
+            width: calc(100% - 116px);
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .property-description {
+            display: block;
+            margin-left: 116px;
+            font-size: 11px;
+            color: #666;
+            margin-top: 3px;
+        }
+        .schema-info {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #webpartSection {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        #webpartSection h2 {
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        #webpartFrame {
+            border: 2px solid #007bff;
+            border-radius: 8px;
+            background: white;
+            display: none;
+            flex: 1;
+        }
+        #webpartFrame.loaded {
+            display: block;
+        }
+        .loading-panel {
+            border: 2px solid #007bff;
+            border-radius: 8px;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            text-align: center;
+            flex: 1;
+            min-height: 400px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .loading-panel.hidden {
+            display: none;
+        }
+        .loading-panel img {
+            width: 64px;
+            height: 64px;
+        }
+        .loading-panel h3 {
+            margin: 10px 0;
+            color: #333;
+            font-size: 20px;
+        }
+        .loading-panel .warning-message {
+            max-width: 90%;
+            padding: 12px 20px;
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 4px;
+            color: #856404;
+            font-size: 14px;
+            text-align: center;
+            line-height: 1.5;
+            margin-top: 10px;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 10px 0;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .global-settings {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .global-settings h2 {
+            margin-top: 0;
+        }
+        .token-controls {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        .token-controls input {
+            flex: 1;
+        }
+        .token-controls button {
+            margin-top: 0;
+            padding: 8px 15px;
+            background-color: #6c757d;
+        }
+        .token-controls button:hover {
+            background-color: #5a6268;
+        }
+        .sample-selector {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .sample-selector h2 {
+            margin-top: 0;
+        }
+        .sample-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .sample-item {
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .sample-item:hover {
+            border-color: #007bff;
+            background: #f8f9fa;
+        }
+        .sample-item.selected {
+            border-color: #007bff;
+            background: #e7f3ff;
+        }
+        .sample-item h3 {
+            margin: 0 0 8px 0;
+            color: #333;
+            font-size: 16px;
+        }
+        .sample-item p {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+        }
+        .info {
+            background: #e7f3ff;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .communication-log {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .communication-log h2 {
+            margin-top: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .log-copy-btn {
+            font-size: 12px;
+            padding: 4px 10px;
+            background-color: #6c757d;
+        }
+        .log-copy-btn:hover {
+            background-color: #5a6268;
+        }
+        .log-copy-btn.copied {
+            background-color: #28a745;
+        }
+        .log-container {
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            padding: 8px;
+        }
+        .log-entry {
+            margin-bottom: 8px;
+            padding: 6px;
+            background: white;
+            border-radius: 3px;
+            border-left: 3px solid #6c757d;
+        }
+        .log-entry.sent {
+            border-left-color: #28a745;
+        }
+        .log-entry.received {
+            border-left-color: #007bff;
+        }
+        .log-time {
+            color: #6c757d;
+            font-size: 10px;
+        }
+        .log-type {
+            font-weight: bold;
+            color: #333;
+        }
+        .log-details {
+            color: #495057;
+            margin-top: 4px;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h1>Page App (Host)</h1>
+            
+            <div class="info">
+                <strong>How it works:</strong> Select a sample webpart below, configure settings, and see real-time communication via postMessage.
+            </div>
+
+            <div class="global-settings">
+                <h2>Global Settings</h2>
+                <div class="control-group">
+                    <label for="accessToken">Access Token:</label>
+                    <div class="token-controls">
+                        <input type="password" id="accessToken" placeholder="Enter Microsoft Graph access token" />
+                        <button id="clearTokenBtn" title="Clear saved token">Clear</button>
+                    </div>
+                    <span class="property-description">Used for Graph API queries (applies to all webparts, saved in browser storage)</span>
+                </div>
+            </div>
+
+            <div class="sample-selector">
+                <h2>Select Webpart Sample</h2>
+                <div id="sampleList" class="sample-list">
+                    <p>Loading available samples...</p>
+                </div>
+            </div>
+
+            <div id="propertiesSection" class="controls" style="display: none;">
+                <h2>Webpart Properties</h2>
+                <div class="schema-info">
+                    Schema Version: <strong id="schemaVersion">-</strong>
+                </div>
+                <div id="propertyControls">
+                    <p>Select a sample above to configure properties</p>
+                </div>
+                <button id="updateBtn">Send Update via postMessage</button>
+            </div>
+
+            <div id="communicationLog" class="communication-log" style="display: none;">
+                <h2>
+                    <span>Communication Log</span>
+                    <button id="copyLogBtn" class="log-copy-btn" title="Copy log to clipboard">Copy</button>
+                </h2>
+                <div id="logContainer" class="log-container">
+                    <div style="color: #6c757d; font-size: 11px; text-align: center;">No messages yet</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div id="webpartSection" style="display: none;">
+                <h2>Embedded Webpart</h2>
+                
+                <div id="loadingPanel" class="loading-panel">
+                    <img id="webpartIcon" src="" alt="Webpart Icon">
+                    <h3 id="webpartName">Loading webpart...</h3>
+                    <div class="spinner"></div>
+                    <p class="warning-message">⚠️ This is a third party webpart, be cautious about sharing any confidential information.</p>
+                </div>
+                
+                <iframe 
+                    id="webpartFrame" 
+                    src=""
+                    title="Webpart Application">
+                </iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const iframe = document.getElementById('webpartFrame');
+        const loadingPanel = document.getElementById('loadingPanel');
+        const webpartIcon = document.getElementById('webpartIcon');
+        const webpartName = document.getElementById('webpartName');
+        const updateBtn = document.getElementById('updateBtn');
+        const propertyControls = document.getElementById('propertyControls');
+        const schemaVersionEl = document.getElementById('schemaVersion');
+        const accessTokenInput = document.getElementById('accessToken');
+        const clearTokenBtn = document.getElementById('clearTokenBtn');
+        const sampleList = document.getElementById('sampleList');
+        const webpartSection = document.getElementById('webpartSection');
+        const logContainer = document.getElementById('logContainer');
+        const communicationLog = document.getElementById('communicationLog');
+        
+        // Debug: Check if elements exist
+        console.log('accessTokenInput element:', accessTokenInput);
+        console.log('clearTokenBtn element:', clearTokenBtn);
+        
+        let propertiesSchema = null;
+        let propertyInputs = {};
+        let iframeLoaded = false;
+        let minimumTimeElapsed = false;
+        let availableSamples = [];
+        let selectedSample = null;
+
+        // Add log entry to communication log
+        function addLogEntry(direction, messageType, details = '') {
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${direction}`;
+            
+            const time = new Date().toLocaleTimeString();
+            const arrow = direction === 'sent' ? '→' : '←';
+            
+            entry.innerHTML = `
+                <div class="log-time">${time} ${arrow}</div>
+                <div class="log-type">${messageType}</div>
+                ${details ? `<div class="log-details">${details}</div>` : ''}
+            `;
+            
+            // Store plain text version for copying
+            entry.dataset.logText = `${time} ${arrow} ${messageType}${details ? ' - ' + details : ''}`;
+            
+            // Remove "no messages" placeholder
+            if (logContainer.children.length === 1 && logContainer.children[0].textContent === 'No messages yet') {
+                logContainer.innerHTML = '';
+            }
+            
+            logContainer.appendChild(entry);
+            
+            // Auto-scroll to bottom
+            logContainer.scrollTop = logContainer.scrollHeight;
+            
+            // Show log panel when first message arrives
+            communicationLog.style.display = 'block';
+        }
+
+        // Copy log to clipboard
+        function copyLogToClipboard() {
+            const entries = Array.from(logContainer.querySelectorAll('.log-entry'));
+            
+            if (entries.length === 0) {
+                return;
+            }
+            
+            const logText = entries.map(entry => entry.dataset.logText).join('\n');
+            
+            navigator.clipboard.writeText(logText).then(() => {
+                const btn = document.getElementById('copyLogBtn');
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Copied';
+                btn.classList.add('copied');
+                
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy log:', err);
+                alert('Failed to copy log to clipboard');
+            });
+        }
+
+        // Storage utility functions (using localStorage for large tokens)
+        function setStoredToken(value) {
+            try {
+                localStorage.setItem('accessToken', value);
+                return true;
+            } catch (e) {
+                console.error('Failed to store token:', e);
+                return false;
+            }
+        }
+
+        function getStoredToken() {
+            try {
+                return localStorage.getItem('accessToken');
+            } catch (e) {
+                console.error('Failed to retrieve token:', e);
+                return null;
+            }
+        }
+
+        function deleteStoredToken() {
+            try {
+                localStorage.removeItem('accessToken');
+                return true;
+            } catch (e) {
+                console.error('Failed to delete token:', e);
+                return false;
+            }
+        }
+
+        // Load access token from storage on page load
+        function loadAccessToken() {
+            const savedToken = getStoredToken();
+            if (savedToken) {
+                accessTokenInput.value = savedToken;
+                console.log('✓ Loaded access token from localStorage:', savedToken.substring(0, 20) + '... (length:', savedToken.length, ')');
+            } else {
+                console.log('No saved access token found in localStorage');
+            }
+        }
+
+        // Save access token to storage when it changes
+        function saveAccessToken() {
+            console.log('saveAccessToken() called, input value length:', accessTokenInput.value.length);
+            const token = accessTokenInput.value.trim();
+            if (token) {
+                const success = setStoredToken(token);
+                if (success) {
+                    console.log('✓ Saved access token to localStorage:', token.substring(0, 20) + '... (length:', token.length, ')');
+                    console.log('✓ Verify - storage now contains:', getStoredToken()?.substring(0, 20) + '...');
+                }
+            } else {
+                deleteStoredToken();
+                console.log('Token empty, removed from storage');
+            }
+        }
+
+        // Listen for multiple events to ensure token is saved
+        console.log('Adding event listeners to accessTokenInput...');
+        accessTokenInput.addEventListener('input', () => {
+            console.log('INPUT event fired');
+            saveAccessToken();
+        });
+        accessTokenInput.addEventListener('change', () => {
+            console.log('CHANGE event fired');
+            saveAccessToken();
+        });
+        accessTokenInput.addEventListener('blur', () => {
+            console.log('BLUR event fired');
+            saveAccessToken();
+        });
+        accessTokenInput.addEventListener('paste', () => {
+            console.log('PASTE event fired');
+            // Give paste event time to update the input value
+            setTimeout(() => {
+                console.log('PASTE timeout executing');
+                saveAccessToken();
+            }, 10);
+        });
+
+        // Clear token button
+        clearTokenBtn.addEventListener('click', () => {
+            accessTokenInput.value = '';
+            deleteStoredToken();
+            console.log('✓ Cleared access token from storage');
+        });
+
+        // Copy log button
+        document.getElementById('copyLogBtn').addEventListener('click', copyLogToClipboard);
+
+        // Load available samples
+        async function loadAvailableSamples() {
+            try {
+                const response = await fetch('../samples/samples.json');
+                const data = await response.json();
+                availableSamples = data.samples;
+                renderSampleList();
+            } catch (error) {
+                console.error('Failed to load samples:', error);
+                sampleList.innerHTML = '<p style="color: red;">Failed to load samples</p>';
+            }
+        }
+
+        // Render sample list
+        function renderSampleList() {
+            sampleList.innerHTML = '';
+            
+            availableSamples.forEach(sample => {
+                const sampleItem = document.createElement('div');
+                sampleItem.className = 'sample-item';
+                sampleItem.dataset.sampleId = sample.id;
+                
+                const title = document.createElement('h3');
+                title.textContent = sample.name;
+                
+                const description = document.createElement('p');
+                description.textContent = sample.description;
+                
+                sampleItem.appendChild(title);
+                sampleItem.appendChild(description);
+                
+                sampleItem.addEventListener('click', () => {
+                    selectSample(sample);
+                });
+                
+                sampleList.appendChild(sampleItem);
+            });
+        }
+
+        // Select a sample
+        function selectSample(sample) {
+            selectedSample = sample;
+            
+            // Update UI
+            document.querySelectorAll('.sample-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            document.querySelector(`[data-sample-id="${sample.id}"]`).classList.add('selected');
+            
+            // Show webpart sections
+            webpartSection.style.display = 'block';
+            document.getElementById('propertiesSection').style.display = 'block';
+            
+            console.log('Selected sample:', sample);
+            
+            // Load the sample
+            loadSampleWebpart(sample);
+        }
+
+        // Load sample webpart
+        function loadSampleWebpart(sample) {
+            // Reset state
+            iframeLoaded = false;
+            minimumTimeElapsed = false;
+            propertiesSchema = null;
+            propertyInputs = {};
+            
+            // Reset iframe size to default
+            iframe.style.width = '100%';
+            iframe.style.height = '500px';
+            
+            // Show loading panel
+            loadingPanel.classList.remove('hidden');
+            iframe.classList.remove('loaded');
+            
+            // Clear property controls
+            propertyControls.innerHTML = '<p>Loading properties schema...</p>';
+            schemaVersionEl.textContent = '-';
+            
+            // Load properties schema for this sample
+            loadPropertiesSchema(sample);
+        }
+
+        // Fetch properties schema from webpart
+        async function loadPropertiesSchema(sample) {
+            const samplePath = sample.path;
+            const customHost = sample.host;
+            
+            try {
+                // Fetch properties.json from custom host or relative path
+                const propertiesUrl = customHost 
+                    ? `${customHost}/properties.json`
+                    : `../samples/${samplePath}/properties.json`;
+                const response = await fetch(propertiesUrl);
+                propertiesSchema = await response.json();
+                
+                console.log('Loaded properties schema:', propertiesSchema);
+                schemaVersionEl.textContent = propertiesSchema.schemaVersion;
+                
+                // Apply dimensions from schema
+                const width = propertiesSchema.width || '100%';
+                const height = propertiesSchema.height || '500px';
+                
+                loadingPanel.style.width = width;
+                loadingPanel.style.height = height;
+                iframe.style.width = width;
+                iframe.style.height = height;
+                
+                // Update loading panel with webpart info
+                if (propertiesSchema.icon) {
+                    const iconUrl = customHost 
+                        ? `${customHost}/${propertiesSchema.icon}`
+                        : `../samples/${samplePath}/${propertiesSchema.icon}`;
+                    webpartIcon.src = iconUrl;
+                }
+                if (propertiesSchema.name) {
+                    webpartName.textContent = propertiesSchema.name;
+                }
+                
+                // Render property controls
+                renderPropertyControls();
+                
+                // Start minimum time counter (4 seconds)
+                setTimeout(() => {
+                    minimumTimeElapsed = true;
+                    checkAndShowIframe();
+                }, 4000);
+                
+                // Load iframe hidden
+                loadIframeWithProperties(samplePath, customHost);
+                
+            } catch (error) {
+                console.error('Failed to load properties schema:', error);
+                propertyControls.innerHTML = '<p style="color: red;">Failed to load properties schema</p>';
+                loadingPanel.innerHTML = '<p style="color: red;">Failed to load webpart</p>';
+            }
+        }
+
+        // Check if both conditions met, then show iframe
+        function checkAndShowIframe() {
+            if (iframeLoaded && minimumTimeElapsed) {
+                console.log('Showing iframe (load complete and minimum time elapsed)');
+                loadingPanel.classList.add('hidden');
+                iframe.classList.add('loaded');
+            }
+        }
+
+        // Dynamically render property controls based on schema
+        function renderPropertyControls() {
+            propertyControls.innerHTML = '';
+            
+            propertiesSchema.properties.forEach(prop => {
+                const controlGroup = document.createElement('div');
+                controlGroup.className = 'control-group';
+                
+                const label = document.createElement('label');
+                label.setAttribute('for', `input_${prop.name}`);
+                label.textContent = `${prop.label}:`;
+                
+                let input;
+                if (prop.type === 'select' && prop.options) {
+                    input = document.createElement('select');
+                    prop.options.forEach(option => {
+                        const optionEl = document.createElement('option');
+                        optionEl.value = option;
+                        optionEl.textContent = option;
+                        input.appendChild(optionEl);
+                    });
+                    input.value = prop.defaultValue;
+                } else {
+                    input = document.createElement('input');
+                    input.type = prop.type || 'text';
+                    input.value = prop.defaultValue || '';
+                }
+                
+                input.id = `input_${prop.name}`;
+                propertyInputs[prop.name] = input;
+                
+                controlGroup.appendChild(label);
+                controlGroup.appendChild(input);
+                
+                if (prop.description) {
+                    const description = document.createElement('span');
+                    description.className = 'property-description';
+                    description.textContent = prop.description;
+                    controlGroup.appendChild(description);
+                }
+                
+                propertyControls.appendChild(controlGroup);
+            });
+        }
+
+        // Build query string from current property values
+        function buildQueryString() {
+            const params = new URLSearchParams();
+            propertiesSchema.properties.forEach(prop => {
+                const value = propertyInputs[prop.name].value;
+                params.append(prop.name, value);
+            });
+            return params.toString();
+        }
+
+        // Load iframe with initial properties
+        function loadIframeWithProperties(samplePath, customHost) {
+            const queryString = buildQueryString();
+            if (customHost) {
+                iframe.src = `${customHost}/?${queryString}`;
+            } else {
+                iframe.src = `../samples/${samplePath}/index.html?${queryString}`;
+            }
+        }
+
+        // Send properties via postMessage when button is clicked
+        updateBtn.addEventListener('click', () => {
+            const data = {
+                schemaVersion: propertiesSchema.schemaVersion,
+                timestamp: new Date().toISOString(),
+                accessToken: accessTokenInput.value
+            };
+            
+            // Collect all property values
+            propertiesSchema.properties.forEach(prop => {
+                data[prop.name] = propertyInputs[prop.name].value;
+            });
+            
+            const message = {
+                type: 'UPDATE_PROPERTIES',
+                data: data
+            };
+
+            // Send to iframe
+            iframe.contentWindow.postMessage(message, '*');
+            console.log('Sent update via postMessage:', message);
+            addLogEntry('sent', 'UPDATE_PROPERTIES', `${Object.keys(data).length} properties`);
+        });
+
+        // Listen for messages from the webpart
+        window.addEventListener('message', (event) => {
+            // Filter out React DevTools messages
+            if (event.data.source && (event.data.source.includes('react-devtools') || event.data.source.includes('devtools'))) {
+                return;
+            }
+            
+            console.log('Received message from webpart:', event.data);
+            
+            if (event.data.type === 'WEBPART_READY') {
+                console.log('Webpart is ready and loaded');
+                addLogEntry('received', 'WEBPART_READY');
+            } else if (event.data.type === 'REQUEST_RESIZE') {
+                // Webpart is requesting a size change
+                console.log('Webpart requested resize:', event.data);
+                addLogEntry('received', 'REQUEST_RESIZE', `${event.data.width || 'auto'} × ${event.data.height || 'auto'}`);
+                if (event.data.width) {
+                    iframe.style.width = event.data.width;
+                }
+                if (event.data.height) {
+                    iframe.style.height = event.data.height;
+                }
+            } else if (event.data.type === 'GRAPH_QUERY') {
+                // Webpart is requesting a Graph API query
+                console.log('Webpart requested Graph query:', event.data.query);
+                addLogEntry('received', 'GRAPH_QUERY', event.data.query);
+                handleGraphQuery(event.data.query, event.data.requestId);
+            }
+        });
+
+        // Handle Graph API queries
+        async function handleGraphQuery(queryPath, requestId) {
+            const accessToken = accessTokenInput.value.trim();
+            
+            if (!accessToken) {
+                sendGraphResponse(requestId, {
+                    error: 'No access token provided',
+                    status: 401
+                });
+                return;
+            }
+
+            try {
+                // Create headers object with properly encoded token
+                const headers = new Headers();
+                headers.append('Authorization', `Bearer ${accessToken}`);
+                headers.append('Content-Type', 'application/json');
+                
+                console.log('Making Graph API request to:', queryPath);
+                console.log('Token length:', accessToken.length);
+                
+                const response = await fetch(`https://graph.microsoft.com${queryPath}`, {
+                    method: 'GET',
+                    headers: headers
+                });
+
+                console.log('Graph API response status:', response.status);
+
+                const contentType = response.headers.get('content-type');
+                let data;
+                
+                // Handle image responses
+                if (contentType && contentType.startsWith('image/')) {
+                    const blob = await response.blob();
+                    const reader = new FileReader();
+                    
+                    reader.onloadend = () => {
+                        sendGraphResponse(requestId, {
+                            data: reader.result, // base64 data URL
+                            status: response.status,
+                            statusText: response.statusText,
+                            contentType: contentType,
+                            isImage: true
+                        });
+                        console.log('Graph image query completed:', { query: queryPath, status: response.status });
+                    };
+                    
+                    reader.readAsDataURL(blob);
+                    return;
+                } else {
+                    // Handle JSON responses
+                    data = await response.json();
+                    
+                    // Check if response indicates an error (non-2xx status)
+                    if (!response.ok) {
+                        sendGraphResponse(requestId, {
+                            error: data.error?.message || `Graph API error: ${response.status}`,
+                            status: response.status,
+                            statusText: response.statusText,
+                            errorCode: data.error?.code,
+                            data: data
+                        });
+                        console.error('Graph API returned error:', data);
+                        return;
+                    }
+                }
+                
+                sendGraphResponse(requestId, {
+                    data: data,
+                    status: response.status,
+                    statusText: response.statusText
+                });
+                
+                console.log('Graph query completed:', { query: queryPath, status: response.status });
+            } catch (error) {
+                console.error('Graph API error:', error);
+                sendGraphResponse(requestId, {
+                    error: error.message,
+                    status: 500
+                });
+                console.error('Graph query failed:', error);
+            }
+        }
+
+        // Send Graph API response back to webpart
+        function sendGraphResponse(requestId, response) {
+            const message = {
+                type: 'GRAPH_RESPONSE',
+                requestId: requestId,
+                response: response,
+                timestamp: new Date().toISOString()
+            };
+            iframe.contentWindow.postMessage(message, '*');
+            
+            // Log response
+            let details = '';
+            if (response.error) {
+                details = `Error: ${response.error}`;
+            } else if (response.isImage) {
+                details = 'Image data';
+            } else if (response.data) {
+                const dataType = response.data.value ? 'Array' : 'Object';
+                details = `${dataType} data`;
+            }
+            addLogEntry('sent', 'GRAPH_RESPONSE', details);
+        }
+
+        // Log when iframe loads
+        iframe.addEventListener('load', () => {
+            console.log('Iframe loaded with initial query string parameters');
+            iframeLoaded = true;
+            checkAndShowIframe();
+        });
+
+        // Initialize
+        loadAccessToken();  // Load saved token from cookie
+        loadAvailableSamples();
+    </script>
+</body>
+</html>

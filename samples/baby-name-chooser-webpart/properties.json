@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Baby Name Chooser Webpart",
+  "icon": "favicon.svg",
+  "width": "100%",
+  "height": "600px",
+  "properties": [
+    {
+      "name": "gender",
+      "type": "choice",
+      "label": "Male or Female",
+      "defaultValue": "female",
+      "description": "Select whether to generate boy or girl names",
+      "choices": [
+        { "value": "male", "label": "Male (Boy Names)" },
+        { "value": "female", "label": "Female (Girl Names)" }
+      ]
+    }
+  ]
+}
